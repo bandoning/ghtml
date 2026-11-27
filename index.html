@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>猛健樂（Tirzepatide）卡關自檢與新手大禮包</title>
+  <title>猛健樂卡關自檢 ＆ 新手大禮包（中部群組）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
     }
-    /* 隱藏未啟用的分頁 */
     .tab-content.hidden {
       display: none;
     }
@@ -22,7 +21,7 @@
     <div class="max-w-2xl mx-auto px-4 pt-5 pb-3">
       <h1 class="text-xl sm:text-2xl font-bold tracking-wide">猛健樂卡關自檢 ＆ 新手大禮包</h1>
       <p class="text-teal-100 text-xs sm:text-sm mt-1">
-       整理自群友Alice姐珍藏的社群醫師衛教與《誠實營養詩》筆記，特別感謝群友們用心彙整
+        感謝中部群友 Alice 整理分享！集結社群醫師衛教與《誠實營養詩》筆記，助你精準檢視盲點。
       </p>
 
       <!-- 雙分頁切換按鈕 -->
@@ -172,7 +171,7 @@
             </span>
           </div>
           <input type="number" id="waterIntake" oninput="calculateTargets()" placeholder="例：2000（不含咖啡因飲料與湯汁）" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
-          
+
           <p id="waterWarning" class="hidden mt-1.5 text-xs text-rose-700 font-medium">
             ⚠️ 提醒：喝水量低於基礎下限（體重 × 30cc），且咖啡因不能算進純水量，缺水易造成代謝下降與便祕！
           </p>
@@ -236,7 +235,6 @@
             </label>
           </div>
 
-          <!-- 動態醫師提示回饋區 -->
           <div id="symptomFeedback" class="hidden mt-3 rounded-lg bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 space-y-1.5 leading-relaxed"></div>
         </div>
 
@@ -246,18 +244,24 @@
         </div>
       </section>
 
-      <!-- 產生與複製區塊 -->
+      <!-- 產生與複製區塊（雙按鈕：群組發問 vs AI 私人健檢） -->
       <section class="space-y-3">
-        <button type="button" onclick="generateAndCopy()" class="w-full bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
-          📋 產生發問報告並一鍵複製
-        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="generateAndCopy('group')" class="w-full bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm sm:text-base">
+            📋 複製群組發問格式
+          </button>
+
+          <button type="button" onclick="generateAndCopy('ai')" class="w-full bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm sm:text-base">
+            🤖 複製 AI 健檢提示詞
+          </button>
+        </div>
 
         <div id="copyToast" class="hidden rounded-lg bg-emerald-700 text-white text-center py-2.5 px-4 text-sm font-medium shadow">
-          ✅ 已複製到剪貼簿！請直接切回 LINE 群組對話框「貼上」發送。
+          ✅ 已複製到剪貼簿！
         </div>
 
         <div id="previewContainer" class="hidden bg-white rounded-xl border border-slate-300 p-4 space-y-2">
-          <span class="block text-xs font-bold text-slate-700">生成的純文字預覽（若未自動複製可長按全選）：</span>
+          <span id="previewTitle" class="block text-xs font-bold text-slate-700">生成的純文字預覽：</span>
           <textarea id="outputPreview" rows="12" readonly class="w-full bg-slate-50 rounded-lg border border-slate-200 p-3 text-xs font-mono text-slate-800 focus:outline-none"></textarea>
         </div>
       </section>
@@ -391,11 +395,10 @@
   </main>
 
   <footer class="max-w-2xl mx-auto px-4 mt-10 text-center text-xs text-slate-500">
-    本工具僅供社群討論整理個人生活紀錄與衛教筆記參考，任何用藥劑量調整請務必遵循原處方醫師指示。
+    本工具僅供中部群組討論整理個人生活紀錄與衛教筆記參考，任何用藥劑量調整請務必遵循原處方醫師指示。
   </footer>
 
   <script>
-    // 分頁切換邏輯
     function switchTab(tabName) {
       const formTab = document.getElementById('tab-form');
       const guideTab = document.getElementById('tab-guide');
@@ -416,7 +419,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 1. 檢查是否處於前4週爬坡期（1.7倍濃度累積）或 2.5mg 適應期
     function checkDoseAlert() {
       const dose = document.getElementById('dose').value;
       const weeks = parseFloat(document.getElementById('weeks').value);
@@ -431,7 +433,6 @@
       }
     }
 
-    // 2. 即時計算建議飲水量與每日蛋白質目標
     function calculateTargets() {
       const weight = parseFloat(document.getElementById('weightCurrent').value);
       const water = parseFloat(document.getElementById('waterIntake').value);
@@ -441,12 +442,10 @@
       const goodEl = document.getElementById('waterGood');
 
       if (weight && weight > 0) {
-        // 水分計算：體重 * 30 ~ 40 cc
         const minWater = Math.round(weight * 30);
         const maxWater = Math.round(weight * 40);
         waterTargetText.textContent = `建議目標：${minWater} ~ ${maxWater} cc`;
 
-        // 蛋白質計算：體重 * 1.2 ~ 1.5 g
         const minProtein = Math.round(weight * 1.2);
         const maxProtein = Math.round(weight * 1.5);
         proteinTargetText.textContent = `建議蛋白質：${minProtein} ~ ${maxProtein} g/天`;
@@ -471,7 +470,6 @@
       }
     }
 
-    // 3. 根據勾選的卡關狀態顯示醫師衛教提示
     function checkSymptomAlerts() {
       const checkboxes = document.querySelectorAll('.symptom-cb:checked');
       const feedbackBox = document.getElementById('symptomFeedback');
@@ -500,7 +498,6 @@
       }
     }
 
-    // 輔助函式：格式化「起始 ➔ 目前」數值與差值
     function formatDiff(startVal, endVal, unit) {
       const s = startVal.trim();
       const e = endVal.trim();
@@ -513,8 +510,7 @@
       return s ? `起始 ${s}${unit}` : `目前 ${e}${unit}`;
     }
 
-    // 4. 產生純文字報告並複製到剪貼簿
-    function generateAndCopy() {
+    function generateAndCopy(mode = 'group') {
       const gender = document.getElementById('gender').value;
       const height = document.getElementById('height').value.trim();
       const dose = document.getElementById('dose').value;
@@ -548,8 +544,6 @@
       const sleep = document.getElementById('sleep').value.trim();
       const exercise = document.getElementById('exercise').value.trim();
       const notes = document.getElementById('notes').value.trim();
-
-      // 收集勾選的狀態
       const checkedSymptoms = Array.from(document.querySelectorAll('.symptom-cb:checked')).map(cb => cb.value);
 
       let lines = ['【卡關／停滯期 個人紀錄】'];
@@ -598,10 +592,32 @@
         lines.push(`• 目前狀況與補充：${statusList.join('、')}`);
       }
 
-      lines.push('------------------');
-      lines.push('已先看過新手大禮包，再麻煩前輩們幫忙看看哪裡可以微調，謝謝大家！');
+      let finalReport = '';
+      const toast = document.getElementById('copyToast');
+      const previewTitle = document.getElementById('previewTitle');
 
-      const finalReport = lines.join('\n');
+      if (mode === 'ai') {
+        const aiHeader = [
+          '你現在是一位熟悉腸泌素（GLP-1 / GIP 雙重受體促效劑，如 Tirzepatide / 猛健樂）減重機制與運動營養學的衛教顧問。',
+          '請根據以下我的個人紀錄（已參考 211 餐盤與基礎飲水原則），幫我客觀分析「體重停滯或下降不明顯」的可能盲點：',
+          '1. 檢視用藥週數與血藥濃度累積階段（如前 4 週 2.5mg 適應期與第 4 劑 1.7 倍濃度機制）。',
+          '2. 評估飲食結構、蛋白質與純水攝取是否達標，或是否存在隱藏熱量／低於基礎代謝的風險。',
+          '3. 給予 3 個具體、可立即執行的微調建議（語氣客觀支持，並提醒劑量調整需諮詢原處方醫師）。',
+          '',
+          '=== 我的個人紀錄 ==='
+        ];
+        finalReport = [...aiHeader, ...lines].join('\n');
+        toast.textContent = '✅ 已複製 AI 健檢提示詞！請直接開啟 ChatGPT 或 Gemini 貼上發問。';
+        previewTitle.textContent = 'AI 專屬健檢提示詞預覽（可直接貼給 ChatGPT / Gemini）：';
+      } else {
+        finalReport = [
+          ...lines,
+          '------------------',
+          '已先看過新手大禮包，再麻煩前輩們幫忙看看哪裡可以微調，謝謝大家！'
+        ].join('\n');
+        toast.textContent = '✅ 已複製群組發問格式！請切回 LINE 群組對話框「貼上」發送。';
+        previewTitle.textContent = '群組發問純文字預覽（若未自動複製可長按全選）：';
+      }
 
       const previewContainer = document.getElementById('previewContainer');
       const outputPreview = document.getElementById('outputPreview');
