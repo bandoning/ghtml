@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猛健樂（Tirzepatide）卡關自檢與新手大禮包</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    }
+    /* 隱藏未啟用的分頁 */
+    .tab-content.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased pb-16">
+
+  <!-- 頂部標題列與分頁導覽 -->
+  <header class="bg-teal-800 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-2xl mx-auto px-4 pt-5 pb-3">
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">猛健樂卡關自檢 ＆ 新手大禮包</h1>
+      <p class="text-teal-100 text-xs sm:text-sm mt-1">
+       整理自群友Alice姐珍藏的社群醫師衛教與《誠實營養詩》筆記，特別感謝群友們用心彙整
+      </p>
+
+      <!-- 雙分頁切換按鈕 -->
+      <nav class="flex gap-2 mt-4 bg-teal-900/60 p-1 rounded-xl" aria-label="主要功能切換">
+        <button type="button" id="btn-tab-form" onclick="switchTab('form')" class="flex-1 py-2 px-3 rounded-lg text-sm font-bold bg-white text-teal-900 shadow transition">
+          📝 卡關自檢＆發問表
+        </button>
+        <button type="button" id="btn-tab-guide" onclick="switchTab('guide')" class="flex-1 py-2 px-3 rounded-lg text-sm font-bold text-teal-100 hover:text-white transition">
+          🍱 外食攻略＆新手指南
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 mt-6">
+
+    <!-- ==================== 分頁 1：卡關自檢與發問產生器 ==================== -->
+    <div id="tab-form" class="tab-content space-y-6">
+
+      <!-- 區塊 1：基本資料與用藥紀錄 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2 flex items-center gap-2">
+          <span class="bg-teal-100 text-teal-900 text-xs font-extrabold px-2 py-0.5 rounded">1</span>
+          基本資料與用藥進度
+        </h2>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="gender" class="block text-sm font-medium text-slate-700 mb-1">生理性別</label>
+            <select id="gender" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none">
+              <option value="">請選擇</option>
+              <option value="女">女</option>
+              <option value="男">男</option>
+            </select>
+          </div>
+          <div>
+            <label for="height" class="block text-sm font-medium text-slate-700 mb-1">身高 (cm)</label>
+            <input type="number" id="height" placeholder="例：165" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <div>
+            <label for="dose" class="block text-sm font-medium text-slate-700 mb-1">目前劑量 (mg)</label>
+            <select id="dose" onchange="checkDoseAlert()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none">
+              <option value="">請選擇劑量</option>
+              <option value="2.5 mg">2.5 mg（起始劑量）</option>
+              <option value="5 mg">5 mg</option>
+              <option value="7.5 mg">7.5 mg</option>
+              <option value="10 mg">10 mg</option>
+              <option value="12.5 mg">12.5 mg</option>
+              <option value="15 mg">15 mg</option>
+            </select>
+          </div>
+          <div>
+            <label for="weeks" class="block text-sm font-medium text-slate-700 mb-1">已施打總週數</label>
+            <input type="number" id="weeks" oninput="checkDoseAlert()" placeholder="例：3" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="currentDoseWeeks" class="block text-sm font-medium text-slate-700 mb-1">此劑量已打幾週</label>
+            <input type="number" id="currentDoseWeeks" oninput="checkDoseAlert()" placeholder="例：3" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 1.7倍濃度與2.5mg適應期動態提示框 -->
+        <div id="doseAlert" class="hidden rounded-lg bg-amber-50 border border-amber-300 p-3.5 text-sm text-amber-950 space-y-1.5">
+          <p class="font-bold text-amber-900">💡 讓子彈飛一會兒（藥物累積爬坡期）：</p>
+          <p class="leading-relaxed text-amber-900 text-xs sm:text-sm">
+            • <strong>濃度累積機制：</strong>施打到第 4 劑時，體內藥物累積濃度才會達到第 1 劑的 <strong>1.7 倍</strong>，前幾週還在爬坡期。<br>
+            • <strong>2.5 mg 適應期：</strong>此階段主要讓腸胃道適應藥物、降低副作用，體重變化不大屬常見現象。請先檢視飲食結構與飲水量，勿急著自行調升劑量。
+          </p>
+        </div>
+      </section>
+
+      <!-- 區塊 2：身體數據變化 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+          <h2 class="text-base font-bold text-teal-900 flex items-center gap-2">
+            <span class="bg-teal-100 text-teal-900 text-xs font-extrabold px-2 py-0.5 rounded">2</span>
+            身體數據變化（起始 ➔ 目前）
+          </h2>
+          <span class="text-xs text-slate-500">未量測項目留空即可</span>
+        </div>
+
+        <!-- 體重 -->
+        <div class="grid grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="weightStart" class="block text-xs font-medium text-slate-700 mb-1">起始體重 (kg)</label>
+            <input type="number" step="0.1" id="weightStart" placeholder="例：82.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="weightCurrent" class="block text-xs font-medium text-slate-700 mb-1">目前體重 (kg) <span class="text-teal-700 font-bold">*建議填寫</span></label>
+            <input type="number" step="0.1" id="weightCurrent" oninput="calculateTargets()" placeholder="例：81.8" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 體脂率 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fatStart" class="block text-xs font-medium text-slate-700 mb-1">起始體脂率 (%)</label>
+            <input type="number" step="0.1" id="fatStart" placeholder="選填" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="fatCurrent" class="block text-xs font-medium text-slate-700 mb-1">目前體脂率 (%)</label>
+            <input type="number" step="0.1" id="fatCurrent" placeholder="選填" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 內臟脂肪 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="visceralStart" class="block text-xs font-medium text-slate-700 mb-1">起始內臟脂肪</label>
+            <input type="number" step="0.5" id="visceralStart" placeholder="選填" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="visceralCurrent" class="block text-xs font-medium text-slate-700 mb-1">目前內臟脂肪</label>
+            <input type="number" step="0.5" id="visceralCurrent" placeholder="選填" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 骨骼肌重 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="muscleStart" class="block text-xs font-medium text-slate-700 mb-1">起始骨骼肌重 (kg)</label>
+            <input type="number" step="0.1" id="muscleStart" placeholder="選填" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="muscleCurrent" class="block text-xs font-medium text-slate-700 mb-1">目前骨骼肌重 (kg)</label>
+            <input type="number" step="0.1" id="muscleCurrent" placeholder="選填" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 區塊 3：飲水與飲食習慣（含蛋白質與水分雙計算） -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2 flex items-center gap-2">
+          <span class="bg-teal-100 text-teal-900 text-xs font-extrabold px-2 py-0.5 rounded">3</span>
+          每日飲水與飲食結構
+        </h2>
+
+        <!-- 飲水量與即時計算 -->
+        <div>
+          <div class="flex flex-wrap justify-between items-center gap-1 mb-1">
+            <label for="waterIntake" class="block text-sm font-medium text-slate-700">每日純水攝取量 (cc)</label>
+            <span id="waterTargetText" class="text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded">
+              建議目標：體重 × 30~40 cc
+            </span>
+          </div>
+          <input type="number" id="waterIntake" oninput="calculateTargets()" placeholder="例：2000（不含咖啡因飲料與湯汁）" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          
+          <p id="waterWarning" class="hidden mt-1.5 text-xs text-rose-700 font-medium">
+            ⚠️ 提醒：喝水量低於基礎下限（體重 × 30cc），且咖啡因不能算進純水量，缺水易造成代謝下降與便祕！
+          </p>
+          <p id="waterGood" class="hidden mt-1.5 text-xs text-emerald-700 font-medium">
+            ✅ 喝水量已達基礎標準，請持續分次小口飲用。
+          </p>
+        </div>
+
+        <!-- 飲食內容與蛋白質目標自動提示 -->
+        <div class="pt-1">
+          <div class="flex flex-wrap justify-between items-center gap-1 mb-1">
+            <label for="diet" class="block text-sm font-medium text-slate-700">三餐怎麼吃、吃什麼？（211比例與順序）</label>
+            <span id="proteinTargetText" class="text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded">
+              建議蛋白質：體重 × 1.2~1.5 g
+            </span>
+          </div>
+          <textarea id="diet" rows="3" placeholder="例：一天兩餐，先吃肉和菜再吃飯。早餐無糖豆漿+水煮蛋2顆，晚餐自助餐夾乾一點的青菜2份+滷雞腿去皮+半碗飯。" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"></textarea>
+          <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+            📌 <strong>醫師提醒：</strong>「吃少」不等於熱量赤字（湯汁油脂與精緻零食常隱藏熱量），但長期低於基礎代謝會造成掉髮或停經；蛋白質吃不夠則會掉肌肉。
+          </p>
+        </div>
+      </section>
+
+      <!-- 區塊 4：睡眠、運動與常見卡關狀態勾選 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2 flex items-center gap-2">
+          <span class="bg-teal-100 text-teal-900 text-xs font-extrabold px-2 py-0.5 rounded">4</span>
+          作息、運動與目前卡關狀況
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="sleep" class="block text-sm font-medium text-slate-700 mb-1">睡眠時間與品質</label>
+            <input type="text" id="sleep" placeholder="例：約 6.5 小時，凌晨 1 點睡" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="exercise" class="block text-sm font-medium text-slate-700 mb-1">每週運動習慣</label>
+            <input type="text" id="exercise" placeholder="例：每週快走/重訓 3 次" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 常見狀態快速勾選（觸發醫師觀點提示） -->
+        <div>
+          <span class="block text-sm font-medium text-slate-700 mb-2">勾選目前遇到的狀況（可複選，系統會提供對應提示）：</span>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              <input type="checkbox" value="體重超過10天沒動" onchange="checkSymptomAlerts()" class="symptom-cb rounded text-teal-700" />
+              體重超過 10 天沒動
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              <input type="checkbox" value="還是會覺得餓" onchange="checkSymptomAlerts()" class="symptom-cb rounded text-teal-700" />
+              還是會覺得餓
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              <input type="checkbox" value="容易便祕" onchange="checkSymptomAlerts()" class="symptom-cb rounded text-teal-700" />
+              容易便祕
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              <input type="checkbox" value="考慮是否加劑量" onchange="checkSymptomAlerts()" class="symptom-cb rounded text-teal-700" />
+              猶豫要不要加劑量
+            </label>
+          </div>
+
+          <!-- 動態醫師提示回饋區 -->
+          <div id="symptomFeedback" class="hidden mt-3 rounded-lg bg-sky-50 border border-sky-200 p-3 text-xs text-sky-950 space-y-1.5 leading-relaxed"></div>
+        </div>
+
+        <div>
+          <label for="notes" class="block text-sm font-medium text-slate-700 mb-1">其他補充說明（選填）</label>
+          <input type="text" id="notes" placeholder="例：外食居多、不知道熱量有沒有算準..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+      </section>
+
+      <!-- 產生與複製區塊 -->
+      <section class="space-y-3">
+        <button type="button" onclick="generateAndCopy()" class="w-full bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+          📋 產生發問報告並一鍵複製
+        </button>
+
+        <div id="copyToast" class="hidden rounded-lg bg-emerald-700 text-white text-center py-2.5 px-4 text-sm font-medium shadow">
+          ✅ 已複製到剪貼簿！請直接切回 LINE 群組對話框「貼上」發送。
+        </div>
+
+        <div id="previewContainer" class="hidden bg-white rounded-xl border border-slate-300 p-4 space-y-2">
+          <span class="block text-xs font-bold text-slate-700">生成的純文字預覽（若未自動複製可長按全選）：</span>
+          <textarea id="outputPreview" rows="12" readonly class="w-full bg-slate-50 rounded-lg border border-slate-200 p-3 text-xs font-mono text-slate-800 focus:outline-none"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 分頁 2：新手大禮包（外食／對策／資源） ==================== -->
+    <div id="tab-guide" class="tab-content hidden space-y-6">
+
+      <!-- 卡片 1：211 餐盤與避雷原則 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2">
+          🍽️ 《誠實營養詩》211 餐盤與飲食核心
+        </h2>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+            <div class="text-lg font-extrabold text-emerald-900">2 拳頭</div>
+            <div class="text-xs font-bold text-emerald-800 mt-0.5">蔬菜類</div>
+            <div class="text-[11px] text-emerald-700 mt-1">防便祕、穩血糖</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <div class="text-lg font-extrabold text-amber-900">1 手掌</div>
+            <div class="text-xs font-bold text-amber-800 mt-0.5">優質蛋白質</div>
+            <div class="text-[11px] text-amber-700 mt-1">體重 × 1.2~1.5g</div>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-lg p-3">
+            <div class="text-lg font-extrabold text-sky-900">≥ 0.5 拳頭</div>
+            <div class="text-xs font-bold text-sky-800 mt-0.5">原型碳水</div>
+            <div class="text-[11px] text-sky-700 mt-1">每餐最少半拳頭</div>
+          </div>
+        </div>
+
+        <ul class="text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+          <li>• <strong>進食順序與補品：</strong>先吃原型食物（肉 ➔ 菜 ➔ 飯），蛋白質吃不夠再補<strong>濃豆漿、無加糖乳清蛋白</strong>。</li>
+          <li>• <strong>優格挑選原則：</strong>無糖優格是好選擇，但成分表要避開<strong>「膠」或「增稠劑」</strong>。</li>
+          <li>• <strong>胃排空變慢避雷區：</strong>避開<strong>油炸物、麵包、糖果餅乾</strong>（高油高糖會讓胃排空更慢、容易脹氣反胃）。</li>
+          <li>• <strong>吃足基礎代謝：</strong>用藥期食量變小要「小空間大營養」，可採少量多餐，避免極低熱量導致掉髮或停經。</li>
+        </ul>
+      </section>
+
+      <!-- 卡片 2：8 大外食點餐攻略 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2">
+          🏪 外食族 8 大安全點餐攻略
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">1. 便利超商</div>
+            <p class="text-slate-700 mt-1">飲控神隊友，包裝有明確營養標示，方便計算熱量與蛋白質。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">2. 自助餐</div>
+            <p class="text-slate-700 mt-1">夾菜儘量選<strong>「乾一點」</strong>的（避開勾芡與底部湯汁油脂）。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">3. 聚會火鍋</div>
+            <p class="text-slate-700 mt-1">選<strong>清湯底</strong>，主食選低脂肉類（雞/魚/板腱）或海鮮，少加工火鍋料。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">4. 排餐</div>
+            <p class="text-slate-700 mt-1">挑選油脂較低的部位（如雞腿排去皮、菲力、海鮮），醬料分開沾。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">5. 滷味</div>
+            <p class="text-slate-700 mt-1">必點 <strong>2 樣以上青菜</strong> ＋ 低脂肉類或豆製品（板豆腐、豆干）。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">6. 健康餐盒</div>
+            <p class="text-slate-700 mt-1">注意飯量（可請店家減飯或自留半個拳頭），確認主菜非油炸。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">7. 鹽水雞</div>
+            <p class="text-slate-700 mt-1">選雞胸/雞腿去皮、雞心、雞胗、豆干配大量蔬菜，但<strong>鈉含量較高</strong>需多喝水。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="font-bold text-teal-900">8. 傳統麵攤</div>
+            <p class="text-slate-700 mt-1">點皮蛋豆腐＋燙青菜；水餃偶爾吃 <strong>5～6 顆內</strong>；<strong>湯麵優於乾麵</strong>（少拌油）。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 卡片 3：便祕急救與突破平台期對策 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2">
+          🛠️ 便祕急救包 ＆ 突破平台期 3 招
+        </h2>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-3.5 space-y-1.5">
+          <h3 class="text-sm font-bold text-amber-950">🚽 便祕怎麼辦？（4 個關鍵缺一不可）</h3>
+          <ul class="text-xs sm:text-sm text-amber-900 space-y-1">
+            <li>1. <strong>蔬菜吃夠：</strong>每天至少 2 個拳頭，便祕時建議吃到 <strong>3 個拳頭</strong>。</li>
+            <li>2. <strong>水溶性纖維：</strong>無糖黑木耳露 / 白木耳露、<strong>充分泡開的奇亞籽</strong>。</li>
+            <li>3. <strong>一定要吃好油：</strong>完全無油會卡便！一天總油脂量約 <strong>1.5 個塑膠湯匙</strong>。</li>
+            <li>4. <strong>純水喝足：</strong>體重 × 30～40 cc（咖啡與茶不可折抵）。</li>
+          </ul>
+        </div>
+
+        <div class="bg-teal-50/80 border border-teal-200 rounded-lg p-3.5 space-y-1.5">
+          <h3 class="text-sm font-bold text-teal-950">🚀 遇到真平台期怎麼突破？</h3>
+          <ol class="text-xs sm:text-sm text-teal-900 space-y-1 list-decimal list-inside">
+            <li><strong>微幅提高熱量：</strong>往上多吃 <strong>200～300 大卡（以蛋白質為主）</strong>，解除身體節能停機警報。</li>
+            <li><strong>調整運動刺激：</strong>加強每週運動頻率或加入阻力訓練（重訓）。</li>
+            <li><strong>與醫師討論劑量：</strong>檢視上述皆無誤後，回診由醫師評估是否調整劑量。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 卡片 4：醫師專欄與延伸閱讀資源 -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <h2 class="text-base font-bold text-teal-900 border-b border-slate-100 pb-2">
+          📚 醫師專欄與延伸閱讀
+        </h2>
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <a href="https://tsai63.com/blog/115f2013-6e87-4d5e-95a2-a7a77179bbc7" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 transition">
+            <div class="font-bold text-teal-800">🔗 蔡醫師專欄：搞懂內分泌機轉，順應生理需求減重</div>
+            <div class="text-xs text-slate-600 mt-0.5">點擊閱讀部落格完整解析 ➔</div>
+          </a>
+          <a href="https://www.facebook.com/share/p/17236yBXcy/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 transition">
+            <div class="font-bold text-teal-800">🔗 蔡醫師台北世貿演講重點整理（Facebook 貼文）</div>
+            <div class="text-xs text-slate-600 mt-0.5">好食課邀約講座筆記 ➔</div>
+          </a>
+          <a href="https://share.google/CcvwJZsIfe17MDQ04" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 transition">
+            <div class="font-bold text-teal-800">🔗 高雄安馨楠梓內科診所：為什麼別人瘦比較快？基因與體質差異</div>
+            <div class="text-xs text-slate-600 mt-0.5">了解個體代謝差異，減少比較焦慮 ➔</div>
+          </a>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="max-w-2xl mx-auto px-4 mt-10 text-center text-xs text-slate-500">
+    本工具僅供社群討論整理個人生活紀錄與衛教筆記參考，任何用藥劑量調整請務必遵循原處方醫師指示。
+  </footer>
+
+  <script>
+    // 分頁切換邏輯
+    function switchTab(tabName) {
+      const formTab = document.getElementById('tab-form');
+      const guideTab = document.getElementById('tab-guide');
+      const btnForm = document.getElementById('btn-tab-form');
+      const btnGuide = document.getElementById('btn-tab-guide');
+
+      if (tabName === 'form') {
+        formTab.classList.remove('hidden');
+        guideTab.classList.add('hidden');
+        btnForm.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-bold bg-white text-teal-900 shadow transition';
+        btnGuide.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-bold text-teal-100 hover:text-white transition';
+      } else {
+        formTab.classList.add('hidden');
+        guideTab.classList.remove('hidden');
+        btnGuide.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-bold bg-white text-teal-900 shadow transition';
+        btnForm.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-bold text-teal-100 hover:text-white transition';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 1. 檢查是否處於前4週爬坡期（1.7倍濃度累積）或 2.5mg 適應期
+    function checkDoseAlert() {
+      const dose = document.getElementById('dose').value;
+      const weeks = parseFloat(document.getElementById('weeks').value);
+      const currentDoseWeeks = parseFloat(document.getElementById('currentDoseWeeks').value);
+      const alertBox = document.getElementById('doseAlert');
+
+      const isEarlyStage = (dose === '2.5 mg') || (weeks && weeks <= 4) || (currentDoseWeeks && currentDoseWeeks <= 3);
+      if (isEarlyStage) {
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    // 2. 即時計算建議飲水量與每日蛋白質目標
+    function calculateTargets() {
+      const weight = parseFloat(document.getElementById('weightCurrent').value);
+      const water = parseFloat(document.getElementById('waterIntake').value);
+      const waterTargetText = document.getElementById('waterTargetText');
+      const proteinTargetText = document.getElementById('proteinTargetText');
+      const warningEl = document.getElementById('waterWarning');
+      const goodEl = document.getElementById('waterGood');
+
+      if (weight && weight > 0) {
+        // 水分計算：體重 * 30 ~ 40 cc
+        const minWater = Math.round(weight * 30);
+        const maxWater = Math.round(weight * 40);
+        waterTargetText.textContent = `建議目標：${minWater} ~ ${maxWater} cc`;
+
+        // 蛋白質計算：體重 * 1.2 ~ 1.5 g
+        const minProtein = Math.round(weight * 1.2);
+        const maxProtein = Math.round(weight * 1.5);
+        proteinTargetText.textContent = `建議蛋白質：${minProtein} ~ ${maxProtein} g/天`;
+
+        if (water && water > 0) {
+          if (water < minWater) {
+            warningEl.classList.remove('hidden');
+            goodEl.classList.add('hidden');
+          } else {
+            warningEl.classList.add('hidden');
+            goodEl.classList.remove('hidden');
+          }
+        } else {
+          warningEl.classList.add('hidden');
+          goodEl.classList.add('hidden');
+        }
+      } else {
+        waterTargetText.textContent = '建議目標：體重 × 30~40 cc';
+        proteinTargetText.textContent = '建議蛋白質：體重 × 1.2~1.5 g';
+        warningEl.classList.add('hidden');
+        goodEl.classList.add('hidden');
+      }
+    }
+
+    // 3. 根據勾選的卡關狀態顯示醫師衛教提示
+    function checkSymptomAlerts() {
+      const checkboxes = document.querySelectorAll('.symptom-cb:checked');
+      const feedbackBox = document.getElementById('symptomFeedback');
+      let tips = [];
+
+      checkboxes.forEach(cb => {
+        if (cb.value === '體重超過10天沒動') {
+          tips.push('• <strong>10天沒動不一定是卡住：</strong>身體不會自己算熱量，先確認是否有「隱藏熱量」導致未達熱量赤字，或觀察體脂/內臟脂肪是否正在下降。');
+        }
+        if (cb.value === '還是會覺得餓') {
+          tips.push('• <strong>別只用「餓覺」判讀藥效：</strong>飢餓感容易受睡眠壓力與上一餐碳水比例影響，應以「進食營養比例改變」與「體脂下降」為主要評估指標。');
+        }
+        if (cb.value === '容易便祕') {
+          tips.push('• <strong>便祕自檢：</strong>檢查是否漏了「好油」（每天需約 1.5 塑膠湯匙油脂潤滑腸道），並搭配 2~3 拳頭蔬菜、木耳露或泡開奇亞籽。');
+        }
+        if (cb.value === '考慮是否加劑量') {
+          tips.push('• <strong>調升劑量前先檢視「需要」而非「想要」：</strong>若飲食結構未調整，打高劑量攝取相同熱量仍會停滯；建議先記錄飲食並與醫師討論最具經濟效益的做法。');
+        }
+      });
+
+      if (tips.length > 0) {
+        feedbackBox.innerHTML = tips.join('<br>');
+        feedbackBox.classList.remove('hidden');
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+    }
+
+    // 輔助函式：格式化「起始 ➔ 目前」數值與差值
+    function formatDiff(startVal, endVal, unit) {
+      const s = startVal.trim();
+      const e = endVal.trim();
+      if (!s && !e) return null;
+      if (s && e) {
+        const diff = (parseFloat(e) - parseFloat(s)).toFixed(1);
+        const sign = diff > 0 ? `+${diff}` : `${diff}`;
+        return `${s}${unit} ➔ ${e}${unit}（${sign}${unit}）`;
+      }
+      return s ? `起始 ${s}${unit}` : `目前 ${e}${unit}`;
+    }
+
+    // 4. 產生純文字報告並複製到剪貼簿
+    function generateAndCopy() {
+      const gender = document.getElementById('gender').value;
+      const height = document.getElementById('height').value.trim();
+      const dose = document.getElementById('dose').value;
+      const weeks = document.getElementById('weeks').value.trim();
+      const currentDoseWeeks = document.getElementById('currentDoseWeeks').value.trim();
+
+      const weightText = formatDiff(
+        document.getElementById('weightStart').value,
+        document.getElementById('weightCurrent').value,
+        ' kg'
+      );
+      const fatText = formatDiff(
+        document.getElementById('fatStart').value,
+        document.getElementById('fatCurrent').value,
+        ' %'
+      );
+      const visceralText = formatDiff(
+        document.getElementById('visceralStart').value,
+        document.getElementById('visceralCurrent').value,
+        ''
+      );
+      const muscleText = formatDiff(
+        document.getElementById('muscleStart').value,
+        document.getElementById('muscleCurrent').value,
+        ' kg'
+      );
+
+      const water = document.getElementById('waterIntake').value.trim();
+      const currentWeight = parseFloat(document.getElementById('weightCurrent').value);
+      const diet = document.getElementById('diet').value.trim();
+      const sleep = document.getElementById('sleep').value.trim();
+      const exercise = document.getElementById('exercise').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+
+      // 收集勾選的狀態
+      const checkedSymptoms = Array.from(document.querySelectorAll('.symptom-cb:checked')).map(cb => cb.value);
+
+      let lines = ['【卡關／停滯期 個人紀錄】'];
+
+      let basicInfo = [];
+      if (gender) basicInfo.push(`生理性別：${gender}`);
+      if (height) basicInfo.push(`身高：${height} cm`);
+      if (basicInfo.length > 0) lines.push(`• ${basicInfo.join(' ／ ')}`);
+
+      let medInfo = [];
+      if (dose) medInfo.push(`目前劑量：${dose}`);
+      if (weeks) medInfo.push(`累計施打：${weeks} 週`);
+      if (currentDoseWeeks) medInfo.push(`本劑量已打：${currentDoseWeeks} 週`);
+      if (medInfo.length > 0) lines.push(`• ${medInfo.join('，')}`);
+
+      if (weightText || fatText || visceralText || muscleText) {
+        lines.push('• 身體數據變化：');
+        if (weightText) lines.push(`  - 體重：${weightText}`);
+        if (fatText) lines.push(`  - 體脂率：${fatText}`);
+        if (visceralText) lines.push(`  - 內臟脂肪：${visceralText}`);
+        if (muscleText) lines.push(`  - 骨骼肌重：${muscleText}`);
+      }
+
+      if (water) {
+        let waterLine = `• 每日純水量：約 ${water} cc`;
+        if (currentWeight > 0) {
+          waterLine += `（基礎建議 ${Math.round(currentWeight * 30)}~${Math.round(currentWeight * 40)} cc）`;
+        }
+        lines.push(waterLine);
+      }
+
+      if (diet) {
+        let dietLine = `• 飲食內容與吃法：${diet}`;
+        if (currentWeight > 0) {
+          dietLine += `（每日蛋白質目標 ${Math.round(currentWeight * 1.2)}~${Math.round(currentWeight * 1.5)} g）`;
+        }
+        lines.push(dietLine);
+      }
+
+      if (sleep) lines.push(`• 睡眠狀況：${sleep}`);
+      if (exercise) lines.push(`• 運動習慣：${exercise}`);
+
+      let statusList = [...checkedSymptoms];
+      if (notes) statusList.push(notes);
+      if (statusList.length > 0) {
+        lines.push(`• 目前狀況與補充：${statusList.join('、')}`);
+      }
+
+      lines.push('------------------');
+      lines.push('已先看過新手大禮包，再麻煩前輩們幫忙看看哪裡可以微調，謝謝大家！');
+
+      const finalReport = lines.join('\n');
+
+      const previewContainer = document.getElementById('previewContainer');
+      const outputPreview = document.getElementById('outputPreview');
+      previewContainer.classList.remove('hidden');
+      outputPreview.value = finalReport;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(finalReport).then(() => {
+          showToast();
+        }).catch(() => {
+          fallbackCopy(outputPreview);
+        });
+      } else {
+        fallbackCopy(outputPreview);
+      }
+    }
+
+    function fallbackCopy(textareaEl) {
+      textareaEl.select();
+      textareaEl.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast();
+      } catch (err) {
+        alert('請長按下方文字框手動全選複製喔！');
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById('copyToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
